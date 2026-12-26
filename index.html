@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>เข้าใช้ระบบ สถาบันวิทยาลัยชุมชน</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/sarabun@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/sarabun@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/anuphan@5/600.css">
+<style>
+:root{--p9:#2E1547;--p7:#4B2373;--p6:#5B2C83;--p1:#EFE7F6;--p0:#F7F3FB;--g5:#C9A227;--g1:#FBF4DC;--bg:#FAFAFC;--line:#E6E1EC;--text:#1F1A24;--muted:#5E5669;--ok:#1E7F4F;--warn:#8A5200;--bad:#B3261E}
+*{box-sizing:border-box}body{margin:0;font:16px/1.7 Sarabun,'Leelawadee UI',sans-serif;color:var(--text);background:var(--bg)}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}h1,h2,h3,p,ul{margin:0}[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--g5);outline-offset:2px}h1,h2{font-family:Anuphan,Sarabun,sans-serif;font-weight:600;color:var(--p9);line-height:1.4}
+header{background:var(--p9);border-bottom:3px solid var(--g5);color:#fff;padding:14px 20px}header p{max-width:560px;margin:auto;font-weight:600}
+main{max-width:600px;margin:auto;padding:24px 20px 48px}h1{font-size:24px}h2{font-size:19px;margin-top:28px}
+.lead{color:var(--muted);margin-top:6px}
+.pick{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-left:5px solid var(--p6);border-radius:8px;padding:14px 16px;margin-top:12px;min-height:44px}
+.pick:hover{background:var(--p0)}.pick b{display:block;font-size:18px;color:var(--p7)}.pick span{color:var(--muted)}
+label{display:block;font-weight:600;margin-top:18px}.f{width:100%;min-height:48px;border:1px solid #9C90AA;border-radius:8px;background:#fff;padding:8px 12px;margin-top:4px}
+.help{color:var(--muted);font-size:15px}.chk{display:flex;gap:12px;font-weight:400;align-items:flex-start;padding:6px 0}.chk input{width:24px;height:24px;flex:none;margin:2px 0 0;accent-color:var(--p6)}
+.btn{display:block;width:100%;min-height:48px;border:0;border-radius:8px;background:var(--p6);color:#fff;font-weight:600;margin-top:18px;padding:8px 16px}.btn:hover{background:var(--p7)}.btn[disabled]{opacity:.6;cursor:wait}
+.alt{background:#fff;color:var(--p6);border:1px solid var(--p6)}.alt:hover{background:var(--p0)}.del{background:#fff;color:var(--bad);border:1px solid var(--bad)}.del:hover{background:#FDF1F0}
+.txt{background:none;border:0;color:var(--p6);text-decoration:underline;min-height:44px;padding:0;text-align:left}
+.err{color:var(--bad);font-weight:600;margin-top:12px}.err:empty{display:none}
+.mine{margin-top:40px;padding-top:20px;border-top:1px solid var(--line)}.card{padding:10px 0 0}.red{color:var(--bad);display:block;margin-top:12px}.st{font-weight:600}.st.ok{color:var(--ok)}.st.wait{color:var(--warn)}.st.no{color:var(--bad)}
+.go{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:60px;padding:10px 16px;background:var(--p1);border-radius:8px;margin-top:8px;text-decoration:none;color:var(--text)}.go:hover{background:#E4D7EF}.go b{color:var(--p7);display:block;line-height:1.5}.go span{font-size:15px;color:var(--muted)}.go svg{width:20px;flex:none;stroke:var(--p6);fill:none;stroke-width:2}
+.note{background:var(--g1);border-radius:8px;padding:12px 16px;margin-top:12px}.code{font-size:28px;letter-spacing:.3em;text-align:center;font-variant-numeric:tabular-nums}
+.pv h2{font-size:17px;margin-top:18px}.pv ul{padding-left:22px}
+#busy{position:fixed;inset:0 0 auto;height:4px;background:var(--g5);animation:b 1.2s infinite alternate}@keyframes b{from{opacity:.3}}@media(prefers-reduced-motion:reduce){#busy{animation:none}}
+</style></head><body>
+<div id="busy" role="status" aria-label="กำลังทำงาน" hidden></div>
+<header><p>สถาบันวิทยาลัยชุมชน</p></header>
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<main id="m" tabindex="-1"><p>กำลังเปิด…</p></main>
+<script>
+const CFG={"liff": "", "api": ""};
+const COL=[{"name": "วิทยาลัยชุมชนแม่ฮ่องสอน", "domain": "mcc.ac.th"}, {"name": "วิทยาลัยชุมชนพิจิตร", "domain": "pcc.ac.th"}, {"name": "วิทยาลัยชุมชนตาก", "domain": "takcc.ac.th"}, {"name": "วิทยาลัยชุมชนบุรีรัมย์", "domain": "brcc.ac.th"}, {"name": "วิทยาลัยชุมชนมุกดาหาร", "domain": "mukcc.ac.th"}, {"name": "วิทยาลัยชุมชนหนองบัวลำภู", "domain": "nbcc.ac.th"}, {"name": "วิทยาลัยชุมชนสระแก้ว", "domain": "skcc.ac.th"}, {"name": "วิทยาลัยชุมชนอุทัยธานี", "domain": "uthaicc.ac.th"}, {"name": "วิทยาลัยชุมชนระนอง", "domain": "rncc.ac.th"}, {"name": "วิทยาลัยชุมชนนราธิวาส", "domain": "ncc.ac.th"}, {"name": "วิทยาลัยชุมชนยะลา", "domain": "ycc.ac.th"}, {"name": "วิทยาลัยชุมชนปัตตานี", "domain": "pncc.ac.th"}, {"name": "วิทยาลัยชุมชนสตูล", "domain": "stcc.ac.th"}, {"name": "วิทยาลัยชุมชนสมุทรสาคร", "domain": "smkcc.ac.th"}, {"name": "วิทยาลัยชุมชนยโสธร", "domain": "yasocc.ac.th"}, {"name": "วิทยาลัยชุมชนพังงา", "domain": "pngcc.ac.th"}, {"name": "วิทยาลัยชุมชนตราด", "domain": "tratcc.ac.th"}, {"name": "วิทยาลัยชุมชนแพร่", "domain": "phrcc.ac.th"}, {"name": "วิทยาลัยชุมชนสงขลา", "domain": "sk-cc.ac.th"}, {"name": "วิทยาลัยชุมชนน่าน", "domain": "nancc.ac.th"}, {"name": "วิทยาลัยชุมชนตาก วิทยาเขตสุโขทัย", "domain": "sktcc.ac.th"}],CENTRAL="สำนักงานสถาบันวิทยาลัยชุมชน",BOARDS=["สภาสถาบันวิทยาลัยชุมชน","สภาวิชาการ","สภาวิทยาลัยชุมชน"],PV=[["ข้อมูลที่เก็บ", ["รหัสผู้ใช้ที่ LINE ส่งให้ระบบ ไม่ใช่ LINE ID ที่ใช้ค้นหาเพื่อน", "ชื่อ–สกุล กลุ่ม และวิทยาลัยหรือหน่วยงาน", "รหัสนักศึกษา เฉพาะนักศึกษา", "คณะกรรมการและวันครบวาระ เฉพาะกรรมการ", "อีเมลวิทยาลัยหรือหน่วยงาน หรืออีเมลส่วนตัวถ้ายังไม่มีอีเมลวิทยาลัย", "ไม่เก็บเลขบัตรประชาชน"]], ["ใช้เพื่ออะไร", ["ยืนยันว่าเป็นนักศึกษา บุคลากร หรือกรรมการ", "แสดงระบบที่เกี่ยวข้องกับแต่ละกลุ่ม"]], ["เก็บไว้นานเท่าไร", ["จนกว่าจะขอลบ พ้นสภาพ หรือครบวาระ (ข้อเสนอ)", "รายการที่ไม่ยืนยันรหัส ลบภายใน 7 วันหลังแก้ไขครั้งล่าสุด", "รหัสยืนยันใช้ได้ 10 นาที"]], ["ใครเห็นข้อมูล", ["เจ้าหน้าที่ที่ได้รับมอบหมายของสถาบันฯ และวิทยาลัยที่สังกัด", "ผู้ให้บริการระบบที่ใช้ ได้แก่ LINE และ Google", "ไม่ขายหรือนำไปใช้โฆษณา"]], ["สิทธิของคุณ", ["ดู แก้ไข และลบข้อมูลได้เองที่หน้าเข้าใช้ระบบ", "ถอนความยินยอมได้ทุกเมื่อ เมนูทั่วไปยังใช้ได้", "ร้องเรียนต่อสำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคลได้"]], ["ผู้รับผิดชอบและติดต่อ", ["สถาบันวิทยาลัยชุมชน", "ช่องทางติดต่อเจ้าหน้าที่คุ้มครองข้อมูล: รอระบุ"]]];
+const G={student:["นักศึกษา","ทะเบียนนักศึกษา ห้องสมุด และบทเรียนออนไลน์"],staff:["บุคลากร","e-Office HRM และระบบงบประมาณ"],board:["กรรมการ","สภาสถาบันฯ สภาวิชาการ หรือสภาวิทยาลัย"]};
+const $=s=>document.querySelector(s),m=$("#m"),esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt()+";");
+let S={regs:[]},cur=null,token="",draft={};
+function show(h){m.innerHTML=h;scrollTo(0,0);m.focus({preventScroll:true})}
+const err=t=>{const e=$("#er");if(e)e.textContent=t};
+/* Apps Script บางครั้งค้างเป็นนาที จึงส่งคำขอเดิม (rid เดิม) ซ้ำและใช้คำตอบแรก */
+const post=b=>fetch(CFG.api,{method:"POST",credentials:"omit",headers:{"Content-Type":"text/plain;charset=utf-8"},body:b}).then(r=>r.json());
+function hedged(b){return new Promise((ok,no)=>{let bad=0,ts=[0,4,9,15].map(s=>setTimeout(()=>post(b).then(r=>{ts.forEach(clearTimeout);clearTimeout(end);ok(r)},()=>{if(++bad==4){clearTimeout(end);no(Error("net"))}}),s*1e3));const end=setTimeout(()=>{ts.forEach(clearTimeout);no(Error("net"))},45e3)})}
+const send=b=>window.DEMO?DEMO.call(b):hedged(b);
+async function api(act,d={}){$("#busy").hidden=false;const bs=[...m.querySelectorAll("button")];bs.forEach(b=>b.disabled=true);
+try{const r=await send(JSON.stringify({...d,act,idToken:token,rid:crypto.randomUUID()}));
+if(!r.ok){if(r.login)again();else if($("#er"))err(r.error);else fail(r.error);return null}S=r;return r}
+catch(e){const t="เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง";$("#er")?err(t):fail(t);return null}
+finally{$("#busy").hidden=true;bs.forEach(b=>b.disabled=false)}}
+const fail=t=>show(`<h1>เปิดหน้านี้ไม่ได้</h1><p class="lead">${esc(t)}</p><button class="btn" data-a="reload">ลองอีกครั้ง</button>`);
+function again(){if(!window.DEMO&&window.liff&&!sessionStorage.relog){sessionStorage.relog=1;liff.logout();liff.login({redirectUri:location.href});return}show(`<h1>เข้าสู่ระบบอีกครั้ง</h1><p class="lead">ปิดหน้านี้ แล้วกด “เข้าใช้ระบบ” จากเมนูใน LINE</p>`)}
+const cls=s=>s=="ยืนยันแล้ว"?"ok":s=="ไม่ผ่าน"||s=="หมดวาระ"?"no":"wait";
+const thai=d=>d?new Date(d+"T00:00:00+07:00").toLocaleDateString("th-TH",{day:"numeric",month:"short",year:"numeric",timeZone:"Asia/Bangkok"}):"";
+const say=r=>({"รอรหัส":"กรอกรหัสที่ส่งไปทางอีเมลเพื่อยืนยัน","รอตรวจ":r.group=="board"?"เจ้าหน้าที่จะเทียบกับรายชื่อกรรมการ":"วิทยาลัยจะตรวจกับทะเบียนนักศึกษา","ไม่ผ่าน":"ข้อมูลไม่ตรงกับทะเบียน แก้ไขแล้วส่งใหม่ได้","หมดวาระ":"ครบวาระแล้ว หากได้รับแต่งตั้งใหม่ ให้ลงทะเบียนอีกครั้ง"}[r.status]||"");
+let q="";
+const label=r=>r.board||G[r.group][0];
+/* กลุ่มเดียวกันรวมเป็นชุดเดียว เช่น เป็นกรรมการสองคณะ */
+function lists(){const k=q.toLowerCase(),out=[];for(const r of S.regs)if(r.links.length&&!out.some(o=>o.g==r.group))out.push({g:r.group,t:G[r.group][0],l:r.links});
+const n=out.reduce((x,o)=>x+o.l.length,0),h=out.map(o=>({...o,l:o.l.filter(l=>(l.title+" "+l.note).toLowerCase().includes(k))})).filter(o=>o.l.length);
+return{n,h:h.map(o=>(out.length>1?`<h2>${o.t}</h2>`:"")+o.l.map(l=>`<a class="go" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer"><span><b>${esc(l.title)}</b>${esc(l.note)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>`).join("")).join("")||(n?`<p class="lead">ไม่พบระบบชื่อนี้ ลองคำอื่น</p>`:`<p class="note">ยังไม่มีระบบที่เปิดให้กลุ่มของคุณ</p>`)}}
+function home(){if(!S.regs.length)return choose();q="";const L=lists();
+show(`<h1>เข้าใช้ระบบ</h1><p class="lead">เลือกระบบที่ต้องการ แต่ละระบบมีการเข้าสู่ระบบของตัวเอง</p>
+${S.regs.filter(r=>r.status=="รอรหัส").map(r=>`<div class="note"><b>${esc(label(r))} ยังไม่ได้ยืนยันอีเมล</b><button class="btn" data-code="${r.id}">กรอกรหัสยืนยัน</button></div>`).join("")}
+${L.n>5?`<label for="q">ค้นหาระบบ</label><input class="f" id="q" type="search" autocomplete="off">`:""}<div id="ls">${L.h}</div>
+<h2 class="mine">การลงทะเบียนของคุณ</h2>`+S.regs.map(r=>`<section class="card"><p><b>${esc(label(r))}</b> <span class="st ${cls(r.status)}">${esc(r.status)}${r.until?` ถึง ${thai(r.until)}`:""}</span></p><p>${esc(r.name)}${r.board&&r.unit==CENTRAL?"":" "+esc(r.unit)}</p>${say(r)?`<p class="help">${say(r)}</p>`:""}
+${r.renew?`<p class="help">ประกาศความเป็นส่วนตัวมีการแก้ไข กดแก้ไขข้อมูลเพื่ออ่านและยืนยันอีกครั้ง</p>`:""}<button class="txt" data-edit="${r.id}">แก้ไขข้อมูล</button></section>`).join("")+`<button class="btn alt" data-a="choose">ลงทะเบียนอีกกลุ่ม</button><button class="txt red" data-a="askdel">ลบข้อมูลของฉัน</button>`)}
+document.addEventListener("input",e=>{if(e.target.id=="q"){q=e.target.value.trim();$("#ls").innerHTML=lists().h}});
+function choose(){const first=!S.regs.length;show(`<h1>${first?"ลงทะเบียนก่อนเข้าใช้ระบบ":"ลงทะเบียนอีกกลุ่ม"}</h1><p class="lead">${first?"ทำครั้งเดียว ครั้งต่อไปเปิดได้ทันที คุณคือใคร":"เลือกกลุ่มที่ต้องการเพิ่ม"}</p>`+Object.keys(G).map(k=>`<button class="pick" data-g="${k}"><b>${G[k][0]}</b><span>${G[k][1]}</span></button>`).join("")+(first?`<p class="note">ผู้สนใจสมัครเรียนไม่ต้องลงทะเบียน กลับไปกด “หลักสูตร” หรือ “สมัครเรียน” ในเมนู LINE</p>`:`<button class="txt" data-a="home">กลับ</button>`))}
+const opt=(l,v,f)=>`<option value="">${f}</option>`+l.map(x=>`<option${x==v?" selected":""}>${esc(x)}</option>`).join("");
+function form(){const d=draft,g=d.group,b=g=="board";
+show(`<h1>${b?"ลงทะเบียนกรรมการ":"ลงทะเบียน"+G[g][0]}</h1><form id="fm" novalidate>
+<label for="name">ชื่อ–สกุล</label><input class="f" id="name" maxlength="100" autocomplete="name" value="${esc(d.name)}">
+${b?`<label for="board">คณะกรรมการ</label><select class="f" id="board">${opt(BOARDS,d.board,"เลือกคณะกรรมการ")}</select>`:""}
+<div id="uw"${b&&d.board!=BOARDS[2]?" hidden":""}><label for="unit">${g=="staff"?"หน่วยงาน":"วิทยาลัย"}</label><select class="f" id="unit">${opt(g=="staff"?[CENTRAL,...COL.map(c=>c.name)]:COL.map(c=>c.name),d.unit,g=="staff"?"เลือกหน่วยงาน":"เลือกวิทยาลัย")}</select></div>
+${g=="student"?`<label for="studentId">รหัสนักศึกษา</label><input class="f" id="studentId" inputmode="numeric" maxlength="15" value="${esc(d.studentId)}">`:""}
+<div id="ew"${d.no?" hidden":""}><label for="email">${b?"อีเมลที่แจ้งไว้กับสถาบันฯ":g=="staff"?"อีเมลหน่วยงาน":"อีเมลวิทยาลัย"}</label><input class="f" id="email" type="email" autocomplete="email" autocapitalize="none" value="${esc(d.email)}"><p class="help" id="eh"></p></div>
+${g=="student"?`<label class="chk"><input type="checkbox" id="no"${d.no?" checked":""}><span>ยังไม่มีอีเมลวิทยาลัย</span></label><div id="pw"${d.no?"":" hidden"}><label for="personal">อีเมลส่วนตัว</label><input class="f" id="personal" type="email" autocapitalize="none" value="${esc(d.personal)}"><p class="help">วิทยาลัยจะตรวจกับทะเบียนนักศึกษาและแจ้งผลที่อีเมลนี้</p></div>`:""}
+<label class="chk"><input type="checkbox" id="ok"><span>ยินยอมให้สถาบันฯ ใช้ข้อมูลนี้เพื่อยืนยันตัวตนและแสดงระบบที่เกี่ยวข้อง</span></label><button type="button" class="txt" data-a="privacy">อ่านประกาศความเป็นส่วนตัว</button>
+<p class="err" id="er" role="alert"></p><button class="btn">ลงทะเบียน</button></form><button class="txt" data-a="home">กลับ</button>`);hint()}
+function hint(){const h=$("#eh");if(!h)return;const c=COL.find(c=>c.name==$("#unit").value);h.textContent=(draft.group=="board"?"":"ลงท้ายด้วย @iccs.ac.th"+(c?" หรือ @"+c.domain:"")+" ")+"ระบบจะส่งรหัสยืนยันไปที่อีเมลนี้"}
+function keep(){if(!$("#fm"))return;for(const k of["name","board","unit","studentId","email","personal"])if($("#"+k))draft[k]=$("#"+k).value.trim();draft.no=!!$("#no")?.checked}
+function privacy(){show(`<h1>ประกาศความเป็นส่วนตัว</h1><p class="note">ร่าง รอผู้รับผิดชอบด้านข้อมูลส่วนบุคคลตรวจ</p><div class="pv">`+PV.map(p=>`<h2>${p[0]}</h2><ul>${p[1].map(x=>`<li>${x}</li>`).join("")}</ul>`).join("")+`</div><button class="btn" data-a="form">กลับไปลงทะเบียน</button>`)}
+function code(id){cur=id;const r=S.regs.find(x=>x.id==id);show(`<h1>กรอกรหัสยืนยัน</h1><p class="lead">ส่งรหัส 6 หลักไปที่ ${esc(r.email)} แล้ว ใช้ได้ 10 นาที ถ้าไม่พบ ให้ดูในโฟลเดอร์จดหมายขยะ</p><form id="cf" novalidate><label for="c">รหัสยืนยัน</label><input class="f code" id="c" inputmode="numeric" autocomplete="one-time-code" maxlength="6"><p class="err" id="er" role="alert"></p><button class="btn">ยืนยัน</button></form><button class="btn alt" data-a="resend">ส่งรหัสใหม่</button><button class="txt" data-a="home">ทำภายหลัง</button>`);$("#c").focus()}
+document.addEventListener("submit",async e=>{e.preventDefault();err("");
+if(e.target.id=="fm"){keep();const d=draft,ml=v=>/^\S+@\S+\.\S+$/.test(v||"");
+const x=!/\S\s+\S/.test(d.name)?"กรอกชื่อและนามสกุล โดยเว้นวรรคระหว่างกัน":d.group=="board"&&!d.board?"เลือกคณะกรรมการ":(d.group!="board"||d.board==BOARDS[2])&&!d.unit?(d.group=="staff"?"เลือกหน่วยงาน":"เลือกวิทยาลัย"):d.group=="student"&&!/^\d{6,15}$/.test(d.studentId)?"รหัสนักศึกษาต้องเป็นตัวเลข 6–15 หลัก":!ml(d.no?d.personal:d.email)?"กรอกอีเมลให้ครบ เช่น name@example.com":!$("#ok").checked?"กดยินยอมก่อนลงทะเบียน":"";
+if(x)return err(x);const r=await api("register",{...d,email:d.no?"":d.email,consent:S.consent});if(r)r.otp?code(r.id):home()}
+if(e.target.id=="cf"){const v=$("#c").value.trim();if(!/^\d{6}$/.test(v))return err("กรอกตัวเลข 6 หลัก");if(await api("verify",{id:cur,code:v}))home()}});
+document.addEventListener("change",e=>{const i=e.target.id;if(i=="no"){$("#ew").hidden=e.target.checked;$("#pw").hidden=!e.target.checked}if(i=="board")$("#uw").hidden=e.target.value!=BOARDS[2];if(i=="unit"||i=="board")hint()});
+document.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+if(d.g){const o=S.regs[0];draft={group:d.g,name:o?o.name:""};form()}
+if(d.edit){const r=S.regs.find(x=>x.id==d.edit);draft={group:r.group,name:r.name,unit:r.unit,board:r.board,studentId:r.studentId};form()}
+if(d.code)code(d.code);
+if(d.a=="privacy"){keep();privacy()}if(d.a=="form")form();if(d.a=="home")home();if(d.a=="choose")choose();if(d.a=="reload")location.reload();
+if(d.a=="resend"){err("");if(await api("resend",{id:cur})){code(cur);$("#er").insertAdjacentHTML("beforebegin",'<p class="st ok" role="status">ส่งรหัสใหม่แล้ว</p>')}}
+if(d.a=="askdel")show(`<h1>ลบข้อมูลของคุณ</h1><p class="lead">ลบการลงทะเบียนทุกกลุ่มออกจากระบบนี้ทันที และกู้คืนไม่ได้ บัญชีในระบบอื่น เช่น e-Office ไม่ถูกลบ</p><p class="err" id="er" role="alert"></p><button class="btn del" data-a="del">ลบข้อมูลของฉัน</button><button class="btn alt" data-a="home">ไม่ลบ</button>`);
+if(d.a=="del"&&await api("erase"))show(`<h1>ลบข้อมูลแล้ว</h1><p class="lead">เมนูหลักสูตร สมัครเรียน และข่าว ยังใช้ได้ตามปกติ</p><button class="btn alt" data-a="home">ลงทะเบียนใหม่</button>`)});
+async function start(){if(window.DEMO)token=DEMO.token();else{
+if(!CFG.liff||!CFG.api)return fail("ยังไม่ได้ตั้งค่า LIFF ID และที่อยู่ระบบหลังบ้าน");
+try{await liff.init({liffId:CFG.liff});if(!liff.isLoggedIn())return liff.login({redirectUri:location.href});token=liff.getIDToken()}catch(e){return fail("เชื่อมต่อ LINE ไม่ได้ เปิดจากเมนูใน LINE อีกครั้ง")}
+if(!token)return again()}
+if(await api("me")){sessionStorage.removeItem("relog");home()}}
+addEventListener("DOMContentLoaded",start);
+</script>
+</body></html>
