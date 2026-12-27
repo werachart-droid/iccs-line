@@ -24,6 +24,7 @@ label{display:block;font-weight:600;margin-top:18px}.f{width:100%;min-height:48p
 .mine{margin-top:40px;padding-top:20px;border-top:1px solid var(--line)}.card{padding:10px 0 0}.red{color:var(--bad);display:block;margin-top:12px}.st{font-weight:600}.st.ok{color:var(--ok)}.st.wait{color:var(--warn)}.st.no{color:var(--bad)}
 .go{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:60px;padding:10px 16px;background:var(--p1);border-radius:8px;margin-top:8px;text-decoration:none;color:var(--text)}.go:hover{background:#E4D7EF}.go b{color:var(--p7);display:block;line-height:1.5}.go span{font-size:15px;color:var(--muted)}.go svg{width:20px;flex:none;stroke:var(--p6);fill:none;stroke-width:2}
 .note{background:var(--g1);border-radius:8px;padding:12px 16px;margin-top:12px}.code{font-size:28px;letter-spacing:.3em;text-align:center;font-variant-numeric:tabular-nums}
+.nt{white-space:nowrap}dl{margin:16px 0 0;display:grid;grid-template-columns:auto 1fr;gap:6px 16px}dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}.sep{margin-top:32px;padding-top:12px;border-top:1px solid var(--line)}
 .pv h2{font-size:17px;margin-top:18px}.pv ul{padding-left:22px}
 #busy{position:fixed;inset:0 0 auto;height:4px;background:var(--g5);animation:b 1.2s infinite alternate}@keyframes b{from{opacity:.3}}@media(prefers-reduced-motion:reduce){#busy{animation:none}}
 </style></head><body>
@@ -52,7 +53,7 @@ const fail=t=>show(`<h1>เปิดหน้านี้ไม่ได้</h1>
 function again(){if(!window.DEMO&&window.liff&&!sessionStorage.relog){sessionStorage.relog=1;liff.logout();liff.login({redirectUri:location.href});return}show(`<h1>เข้าสู่ระบบอีกครั้ง</h1><p class="lead">ปิดหน้านี้ แล้วกด “เข้าใช้ระบบ” จากเมนูใน LINE</p>`)}
 const cls=s=>s=="ยืนยันแล้ว"?"ok":s=="ไม่ผ่าน"||s=="หมดวาระ"?"no":"wait";
 const thai=d=>d?new Date(d+"T00:00:00+07:00").toLocaleDateString("th-TH",{day:"numeric",month:"short",year:"numeric",timeZone:"Asia/Bangkok"}):"";
-const say=r=>({"รอรหัส":"กรอกรหัสที่ส่งไปทางอีเมลเพื่อยืนยัน","รอตรวจ":r.group=="board"?"เจ้าหน้าที่จะเทียบกับรายชื่อกรรมการ":"วิทยาลัยจะตรวจกับทะเบียนนักศึกษา","ไม่ผ่าน":"ข้อมูลไม่ตรงกับทะเบียน แก้ไขแล้วส่งใหม่ได้","หมดวาระ":"ครบวาระแล้ว หากได้รับแต่งตั้งใหม่ ให้ลงทะเบียนอีกครั้ง"}[r.status]||"");
+const say=r=>({"รอรหัส":"กรอกรหัสที่ส่งไปทางอีเมลเพื่อยืนยัน","รอตรวจ":r.group=="board"?"เจ้าหน้าที่จะเทียบกับรายชื่อกรรมการ":"วิทยาลัยจะตรวจกับทะเบียนนักศึกษา","ไม่ผ่าน":(r.why?"เหตุผล: "+r.why+" ":"ข้อมูลไม่ตรงกับทะเบียน ")+"แก้ไขแล้วส่งใหม่ได้","หมดวาระ":"ครบวาระแล้ว หากได้รับแต่งตั้งใหม่ ให้ลงทะเบียนอีกครั้ง"}[r.status]||"");
 let q="";
 const label=r=>r.board||G[r.group][0];
 /* กลุ่มเดียวกันรวมเป็นชุดเดียว เช่น เป็นกรรมการสองคณะ */
@@ -61,9 +62,10 @@ const n=out.reduce((x,o)=>x+o.l.length,0),h=out.map(o=>({...o,l:o.l.filter(l=>(l
 return{n,h:h.map(o=>(out.length>1?`<h2>${o.t}</h2>`:"")+o.l.map(l=>`<a class="go" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer"><span><b>${esc(l.title)}</b>${esc(l.note)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>`).join("")).join("")||(n?`<p class="lead">ไม่พบระบบชื่อนี้ ลองคำอื่น</p>`:`<p class="note">ยังไม่มีระบบที่เปิดให้กลุ่มของคุณ</p>`)}}
 function home(){if(!S.regs.length)return choose();q="";const L=lists();
 show(`<h1>เข้าใช้ระบบ</h1><p class="lead">เลือกระบบที่ต้องการ แต่ละระบบมีการเข้าสู่ระบบของตัวเอง</p>
+${S.review==null?"":S.review?`<div class="note"><b>มีรายการรอคุณตรวจ ${S.review} รายการ</b><button class="btn" data-a="queue">ตรวจรายการ</button></div>`:`<p class="note">คุณเป็นผู้ตรวจ ตอนนี้ไม่มีรายการรอตรวจ</p>`}
 ${S.regs.filter(r=>r.status=="รอรหัส").map(r=>`<div class="note"><b>${esc(label(r))} ยังไม่ได้ยืนยันอีเมล</b><button class="btn" data-code="${r.id}">กรอกรหัสยืนยัน</button></div>`).join("")}
 ${L.n>5?`<label for="q">ค้นหาระบบ</label><input class="f" id="q" type="search" autocomplete="off">`:""}<div id="ls">${L.h}</div>
-<h2 class="mine">การลงทะเบียนของคุณ</h2>`+S.regs.map(r=>`<section class="card"><p><b>${esc(label(r))}</b> <span class="st ${cls(r.status)}">${esc(r.status)}${r.until?` ถึง ${thai(r.until)}`:""}</span></p><p>${esc(r.name)}${r.board&&r.unit==CENTRAL?"":" "+esc(r.unit)}</p>${say(r)?`<p class="help">${say(r)}</p>`:""}
+<h2 class="mine">การลงทะเบียนของคุณ</h2>`+S.regs.map(r=>`<section class="card"><p><b>${esc(label(r))}</b> <span class="st ${cls(r.status)}">${esc(r.status)}${r.until?` ถึง ${thai(r.until)}`:""}</span></p><p>${esc(r.name)}${r.board&&r.unit==CENTRAL?"":" "+esc(r.unit)}</p>${say(r)?`<p class="help">${esc(say(r))}</p>`:""}
 ${r.renew?`<p class="help">ประกาศความเป็นส่วนตัวมีการแก้ไข กดแก้ไขข้อมูลเพื่ออ่านและยืนยันอีกครั้ง</p>`:""}<button class="txt" data-edit="${r.id}">แก้ไขข้อมูล</button></section>`).join("")+`<button class="btn alt" data-a="choose">ลงทะเบียนอีกกลุ่ม</button><button class="txt red" data-a="askdel">ลบข้อมูลของฉัน</button>`)}
 document.addEventListener("input",e=>{if(e.target.id=="q"){q=e.target.value.trim();$("#ls").innerHTML=lists().h}});
 function choose(){const first=!S.regs.length;show(`<h1>${first?"ลงทะเบียนก่อนเข้าใช้ระบบ":"ลงทะเบียนอีกกลุ่ม"}</h1><p class="lead">${first?"ขั้นที่ 1 จาก 3 เลือกว่าคุณเป็นใคร แล้วกรอกข้อมูลและยืนยันอีเมล ทำครั้งเดียว":"เลือกกลุ่มที่ต้องการเพิ่ม"}</p>`+Object.keys(G).map(k=>`<button class="pick" data-g="${k}"><b>${G[k][0]}</b><span>${G[k][1]}</span></button>`).join("")+(first?`<p class="note">ผู้สนใจสมัครเรียนไม่ต้องลงทะเบียน กลับไปกด “หลักสูตร” หรือ “สมัครเรียน” ในเมนู LINE</p>`:`<button class="txt" data-a="home">กลับ</button>`))}
@@ -82,18 +84,29 @@ function hint(){const h=$("#eh");if(!h)return;const c=COL.find(c=>c.name==$("#un
 function keep(){if(!$("#fm"))return;for(const k of["name","board","unit","studentId","email","personal"])if($("#"+k))draft[k]=$("#"+k).value.trim();draft.no=!!$("#no")?.checked}
 function privacy(){show(`<h1>ประกาศความเป็นส่วนตัว</h1><p class="note">ร่าง รอผู้รับผิดชอบด้านข้อมูลส่วนบุคคลตรวจ</p><div class="pv">`+PV.map(p=>`<h2>${p[0]}</h2><ul>${p[1].map(x=>`<li>${x}</li>`).join("")}</ul>`).join("")+`</div><button class="btn" data-a="form">กลับไปลงทะเบียน</button>`)}
 function code(id){cur=id;const r=S.regs.find(x=>x.id==id);show(`<h1>กรอกรหัสยืนยัน</h1><p class="lead">ขั้นที่ 3 จาก 3 ส่งรหัส 6 หลักไปที่ ${esc(r.email)} แล้ว ใช้ได้ 10 นาที ถ้าไม่พบ ให้ดูในโฟลเดอร์จดหมายขยะ</p><form id="cf" novalidate><label for="c">รหัสยืนยัน</label><input class="f code" id="c" inputmode="numeric" autocomplete="one-time-code" maxlength="6"><p class="err" id="er" role="alert"></p><button class="btn">ยืนยัน</button></form><button class="btn alt" data-a="resend">ส่งรหัสใหม่</button><button class="txt" data-a="home">ทำภายหลัง</button>`);$("#c").focus()}
+const who=x=>x.board||"นักศึกษา";
+function queue(msg){const l=S.queue||[];show(`<h1>รายการรอตรวจ</h1>${msg?`<p class="st ok" role="status">${esc(msg)}</p>`:""}<p class="lead">${l.length?`${S.review} รายการ${S.review>l.length?` แสดง ${l.length} รายการที่รอนานที่สุด`:" เรียงจากที่รอนานที่สุด"}`:"ไม่มีรายการรอตรวจ ระบบจะส่งอีเมลเมื่อมีรายการใหม่"}</p>`+l.map(x=>`<button class="pick" data-rev="${esc(x.id)}"><b>${esc(x.name)}</b><span>${esc(who(x))} ${esc(x.board&&x.unit==CENTRAL?"":x.unit)} <span class="nt">ส่งเมื่อ ${thai(x.at)}</span></span></button>`).join("")+`<button class="txt" data-a="home">กลับไปหน้าเข้าใช้ระบบ</button>`)}
+function review(id){const x=S.queue.find(x=>x.id==id);if(!x)return queue();cur=id;show(`<h1>${esc(x.name)}</h1><dl><dt>กลุ่ม</dt><dd>${esc(who(x))}</dd><dt>หน่วยงาน</dt><dd>${esc(x.unit)}</dd>${x.studentId?`<dt>รหัสนักศึกษา</dt><dd>${esc(x.studentId)}</dd>`:""}<dt>อีเมล</dt><dd>${esc(x.email)} (${x.checked?"ยืนยันแล้ว":"ยังไม่ได้ยืนยัน"})</dd><dt>ส่งเมื่อ</dt><dd>${thai(x.at)}</dd></dl>
+<p class="note">${x.board?"ตรวจกับคำสั่งแต่งตั้งกรรมการก่อนอนุมัติ":"ตรวจชื่อและรหัสกับทะเบียนนักศึกษาก่อนอนุมัติ"}</p>${x.board?`<label for="until">วันครบวาระ</label><input class="f" id="until" type="date"><p class="help" id="uh">ดูจากคำสั่งแต่งตั้ง</p>`:""}
+<p class="err" id="er" role="alert"></p><button class="btn" data-a="pass">อนุมัติ</button>
+<div class="sep"><label for="why">เหตุผลที่ไม่ผ่าน</label><input class="f" id="why" maxlength="200"><p class="help">ผู้ลงทะเบียนจะเห็นข้อความนี้ในอีเมลและในหน้าของตัวเอง</p><button class="btn del" data-a="deny">ไม่ผ่าน</button></div><button class="txt" data-a="queue">กลับไปรายการรอตรวจ</button>`)}
 document.addEventListener("submit",async e=>{e.preventDefault();err("");
 if(e.target.id=="fm"){keep();const d=draft,ml=v=>/^\S+@\S+\.\S+$/.test(v||"");
 const x=!/\S\s+\S/.test(d.name)?"กรอกชื่อและนามสกุล โดยเว้นวรรคระหว่างกัน":d.group=="board"&&!d.board?"เลือกคณะกรรมการ":(d.group!="board"||d.board==BOARDS[2])&&!d.unit?(d.group=="staff"?"เลือกหน่วยงาน":"เลือกวิทยาลัย"):d.group=="student"&&!/^\d{6,15}$/.test(d.studentId)?"รหัสนักศึกษาต้องเป็นตัวเลข 6–15 หลัก":!ml(d.no?d.personal:d.email)?"กรอกอีเมลให้ครบ เช่น name@example.com":!$("#ok").checked?"กดยินยอมก่อนลงทะเบียน":"";
 if(x)return err(x);const r=await api("register",{...d,email:d.no?"":d.email,consent:S.consent});if(r)r.otp?code(r.id):home()}
 if(e.target.id=="cf"){const v=$("#c").value.trim();if(!/^\d{6}$/.test(v))return err("กรอกตัวเลข 6 หลัก");if(await api("verify",{id:cur,code:v}))home()}});
-document.addEventListener("change",e=>{const i=e.target.id;if(i=="no"){$("#ew").hidden=e.target.checked;$("#pw").hidden=!e.target.checked}if(i=="board")$("#uw").hidden=e.target.value!=BOARDS[2];if(i=="unit"||i=="board")hint()});
+document.addEventListener("change",e=>{const i=e.target.id;if(i=="no"){$("#ew").hidden=e.target.checked;$("#pw").hidden=!e.target.checked}if(i=="board")$("#uw").hidden=e.target.value!=BOARDS[2];if(i=="unit"||i=="board")hint();if(i=="until")$("#uh").textContent=thai(e.target.value)||"ดูจากคำสั่งแต่งตั้ง"});
 document.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
 if(d.g){const o=S.regs[0];draft={group:d.g,name:o?o.name:""};form()}
 if(d.edit){const r=S.regs.find(x=>x.id==d.edit);draft={group:r.group,name:r.name,unit:r.unit,board:r.board,studentId:r.studentId};form()}
 if(d.code)code(d.code);
 if(d.a=="privacy"){keep();privacy()}if(d.a=="form")form();if(d.a=="home")home();if(d.a=="choose")choose();if(d.a=="reload")location.reload();
 if(d.a=="resend"){err("");if(await api("resend",{id:cur})){code(cur);$("#er").insertAdjacentHTML("beforebegin",'<p class="st ok" role="status">ส่งรหัสใหม่แล้ว</p>')}}
+if(d.rev)review(d.rev);
+if(d.a=="queue"&&await api("queue"))queue();
+if(d.a=="pass"||d.a=="deny"){err("");b.before($("#er"));const x=S.queue.find(x=>x.id==cur),p=d.a=="pass",u=$("#until")?.value,w=$("#why").value.trim();
+if(p&&x.board&&!u)return err("เลือกวันครบวาระก่อนอนุมัติ");if(!p&&w.length<5)return err("กรอกเหตุผลที่ไม่ผ่าน เพื่อให้ผู้ลงทะเบียนแก้ไขได้");
+const r=await api("decide",{id:cur,v:x.v,pass:p,until:u,why:w});if(r)queue(`${p?"อนุมัติ":"บันทึกว่าไม่ผ่าน"} ${x.name} แล้ว ${r.sent?"ส่งอีเมลแจ้งผลแล้ว":"แต่ส่งอีเมลแจ้งผลไม่ได้ โปรดแจ้งด้วยวิธีอื่น"}`)}
 if(d.a=="askdel")show(`<h1>ลบข้อมูลของคุณ</h1><p class="lead">ลบการลงทะเบียนทุกกลุ่มออกจากระบบนี้ทันที และกู้คืนไม่ได้ บัญชีในระบบอื่น เช่น e-Office ไม่ถูกลบ</p><p class="err" id="er" role="alert"></p><button class="btn del" data-a="del">ลบข้อมูลของฉัน</button><button class="btn alt" data-a="home">ไม่ลบ</button>`);
 if(d.a=="del"&&await api("erase"))show(`<h1>ลบข้อมูลแล้ว</h1><p class="lead">เมนูหลักสูตร สมัครเรียน และข่าว ยังใช้ได้ตามปกติ</p><button class="btn alt" data-a="home">ลงทะเบียนใหม่</button>`)});
 async function start(){if(window.DEMO)token=DEMO.token();else{
